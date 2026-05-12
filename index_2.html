@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fork & Spoon — Newtown, Kolkata</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rust: #C84B2F;
+    --gold: #D4A853;
+    --cream: #F5EFE0;
+    --dark: #1A1208;
+    --charcoal: #2E2416;
+    --mid: #5C4A30;
+    --light-gold: #F0D898;
+    --bg: #FBF6EC;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 1.2rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(251,246,236,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(212,168,83,0.2);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 900;
+    color: var(--rust); letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.85rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--mid); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--rust); }
+  .nav-reserve {
+    background: var(--rust); color: white;
+    padding: 0.6rem 1.6rem; border-radius: 2px;
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-reserve:hover { background: var(--charcoal); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    padding-top: 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 6rem 4rem 6rem 6rem;
+    position: relative; z-index: 2;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem;
+  }
+  .hero-tag::before { content: ''; width: 2rem; height: 1px; background: var(--gold); }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    line-height: 1.05; font-weight: 900;
+    color: var(--dark); margin-bottom: 1.5rem;
+  }
+  .hero-title em { color: var(--rust); font-style: italic; }
+  .hero-desc {
+    font-size: 1rem; color: var(--mid); line-height: 1.8;
+    max-width: 420px; margin-bottom: 3rem;
+    font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+  }
+  .hero-ctas { display: flex; gap: 1rem; align-items: center; }
+  .btn-primary {
+    background: var(--rust); color: white;
+    padding: 1rem 2.5rem; text-decoration: none;
+    font-size: 0.85rem; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; transition: all 0.25s;
+    border-radius: 2px;
+  }
+  .btn-primary:hover { background: var(--charcoal); transform: translateY(-2px); }
+  .btn-ghost {
+    color: var(--mid); text-decoration: none;
+    font-size: 0.85rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; display: flex; align-items: center; gap: 0.5rem;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--rust); }
+  .hero-badges {
+    display: flex; gap: 2rem; margin-top: 4rem;
+    padding-top: 2.5rem; border-top: 1px solid rgba(92,74,48,0.15);
+  }
+  .badge { text-align: center; }
+  .badge-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 700; color: var(--rust);
+  }
+  .badge-label {
+    font-size: 0.72rem; color: var(--mid); letter-spacing: 0.08em;
+    text-transform: uppercase; margin-top: 0.2rem;
+  }
+
+  .hero-right {
+    position: relative; overflow: hidden;
+    background: var(--charcoal);
+  }
+  .hero-img-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr; height: 100%; gap: 3px;
+  }
+  .hero-img-cell {
+    overflow: hidden; position: relative;
+  }
+  .hero-img-cell:first-child { grid-column: span 2; }
+  .food-card-img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.6s ease;
+    filter: saturate(1.1) contrast(1.05);
+  }
+  .hero-img-cell:hover .food-card-img { transform: scale(1.05); }
+  .hero-overlay {
+    position: absolute; bottom: 1rem; left: 1rem; right: 1rem;
+    background: rgba(26,18,8,0.75); backdrop-filter: blur(8px);
+    padding: 0.8rem 1rem; border-radius: 2px;
+  }
+  .hero-overlay-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-style: italic; color: var(--cream);
+  }
+
+  /* Decorative bg pattern */
+  .hero-left::after {
+    content: '';
+    position: absolute; right: -60px; top: 50%; transform: translateY(-50%);
+    width: 200px; height: 200px;
+    border: 1px solid rgba(212,168,83,0.15);
+    border-radius: 50%; pointer-events: none;
+  }
+
+  /* ── SECTION HEADINGS ── */
+  .section-label {
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold);
+    display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem;
+  }
+  .section-label::after { content: ''; flex: 0 0 2rem; height: 1px; background: var(--gold); }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 700; line-height: 1.15; color: var(--dark);
+  }
+  .section-title em { color: var(--rust); font-style: italic; }
+
+  /* ── ABOUT ── */
+  .about {
+    padding: 8rem 6rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8rem;
+    align-items: center;
+  }
+  .about-text { max-width: 480px; }
+  .about-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem; color: var(--mid); line-height: 1.9;
+    margin-top: 1.5rem;
+  }
+  .about-features {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;
+    margin-top: 2.5rem;
+  }
+  .feature-chip {
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(212,168,83,0.3);
+    background: rgba(212,168,83,0.05);
+    border-radius: 2px;
+    font-size: 0.8rem; font-weight: 500; color: var(--mid);
+    letter-spacing: 0.05em;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .feature-chip::before { content: '✦'; color: var(--gold); font-size: 0.65rem; }
+  .about-visual {
+    position: relative;
+  }
+  .about-img-main {
+    width: 100%; aspect-ratio: 3/4; object-fit: cover;
+    border-radius: 2px;
+  }
+  .about-img-accent {
+    position: absolute; bottom: -2rem; left: -3rem;
+    width: 55%; aspect-ratio: 4/3; object-fit: cover;
+    border: 6px solid var(--bg);
+    box-shadow: 0 20px 60px rgba(26,18,8,0.15);
+    border-radius: 2px;
+  }
+  .about-rating-badge {
+    position: absolute; top: 2rem; right: -1.5rem;
+    background: var(--rust); color: white;
+    padding: 1.2rem 1.5rem; text-align: center;
+    box-shadow: 0 12px 40px rgba(200,75,47,0.4);
+    border-radius: 2px;
+  }
+  .about-rating-badge .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 900; display: block; line-height: 1;
+  }
+  .about-rating-badge .lbl {
+    font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+    opacity: 0.85; margin-top: 0.3rem;
+  }
+
+  /* ── MENU ── */
+  .menu-section {
+    background: var(--charcoal);
+    padding: 8rem 6rem; color: var(--cream);
+  }
+  .menu-section .section-label,
+  .menu-section .section-title { color: var(--cream); }
+  .menu-section .section-title em { color: var(--gold); }
+  .menu-section .section-label { color: rgba(212,168,83,0.8); }
+  .menu-section .section-label::after { background: rgba(212,168,83,0.4); }
+
+  .menu-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 4rem;
+  }
+  .menu-tabs {
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+  }
+  .menu-tab {
+    padding: 0.5rem 1.2rem; border: 1px solid rgba(240,216,152,0.25);
+    background: transparent; color: rgba(240,216,152,0.6);
+    font-size: 0.78rem; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+    border-radius: 1px;
+  }
+  .menu-tab.active, .menu-tab:hover {
+    background: var(--gold); color: var(--dark); border-color: var(--gold);
+  }
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px;
+  }
+  .menu-card {
+    background: rgba(255,255,255,0.04);
+    padding: 2rem; position: relative; overflow: hidden;
+    transition: background 0.3s; cursor: default;
+  }
+  .menu-card:hover { background: rgba(255,255,255,0.08); }
+  .menu-card-tag {
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.5rem;
+  }
+  .menu-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--cream);
+    margin-bottom: 0.5rem; line-height: 1.2;
+  }
+  .menu-card-desc {
+    font-size: 0.82rem; color: rgba(240,216,152,0.5); line-height: 1.7;
+    font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+  }
+  .menu-card-price {
+    margin-top: 1.2rem; font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--gold);
+  }
+  .menu-card-num {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    font-family: 'Playfair Display', serif; font-size: 3rem;
+    font-weight: 900; color: rgba(255,255,255,0.04); line-height: 1;
+    pointer-events: none;
+  }
+  .menu-ayce-banner {
+    margin-top: 3rem; padding: 2rem 2.5rem;
+    background: var(--rust); display: flex; justify-content: space-between;
+    align-items: center;
+  }
+  .ayce-text {
+    font-family: 'Playfair Display', serif; font-size: 1.4rem;
+    font-style: italic; color: white;
+  }
+  .ayce-price {
+    font-family: 'Playfair Display', serif; font-size: 2rem;
+    font-weight: 900; color: var(--light-gold);
+  }
+
+  /* ── REVIEWS ── */
+  .reviews-section { padding: 8rem 6rem; }
+  .reviews-header { margin-bottom: 4rem; }
+  .reviews-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; }
+  .review-card {
+    padding: 2.5rem; background: white;
+    border: 1px solid rgba(212,168,83,0.15);
+    box-shadow: 0 4px 24px rgba(26,18,8,0.04);
+    position: relative; border-radius: 2px;
+  }
+  .review-stars {
+    color: var(--gold); font-size: 0.85rem; letter-spacing: 0.1em; margin-bottom: 1.2rem;
+  }
+  .review-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; line-height: 1.8; color: var(--mid);
+    font-style: italic; margin-bottom: 1.5rem;
+  }
+  .review-author {
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.05em;
+    color: var(--dark); text-transform: uppercase;
+  }
+  .review-quote {
+    position: absolute; top: 1.5rem; right: 2rem;
+    font-family: 'Playfair Display', serif; font-size: 4rem;
+    font-weight: 900; color: rgba(212,168,83,0.12); line-height: 1;
+  }
+
+  /* ── INFO ── */
+  .info-section {
+    background: var(--cream); padding: 6rem 6rem;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4rem;
+    border-top: 1px solid rgba(212,168,83,0.2);
+  }
+  .info-block {}
+  .info-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .info-block h3 {
+    font-family: 'Playfair Display', serif; font-size: 1.1rem;
+    font-weight: 700; margin-bottom: 0.8rem; color: var(--dark);
+  }
+  .info-block p, .info-block a {
+    font-size: 0.88rem; color: var(--mid); line-height: 1.8;
+    text-decoration: none;
+  }
+  .info-block a:hover { color: var(--rust); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark); color: rgba(240,216,152,0.5);
+    padding: 3rem 6rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 900; color: var(--gold);
+  }
+  .footer-copy { font-size: 0.78rem; }
+
+  /* ── CHATBOT ── */
+  #chat-btn {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 1000;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--rust); border: none; cursor: pointer;
+    box-shadow: 0 8px 32px rgba(200,75,47,0.45);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s; font-size: 1.4rem;
+  }
+  #chat-btn:hover { transform: scale(1.08); background: var(--charcoal); }
+
+  #chat-window {
+    position: fixed; bottom: 6rem; right: 2rem; z-index: 1000;
+    width: 380px; max-height: 540px;
+    background: white; border-radius: 8px;
+    box-shadow: 0 20px 80px rgba(26,18,8,0.2);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    transform: scale(0.9) translateY(20px);
+    opacity: 0; pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  #chat-window.open {
+    transform: scale(1) translateY(0);
+    opacity: 1; pointer-events: all;
+  }
+  .chat-header {
+    background: var(--rust); padding: 1.2rem 1.5rem;
+    color: white; display: flex; align-items: center; gap: 0.8rem;
+  }
+  .chat-header-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .chat-header-info .name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700;
+  }
+  .chat-header-info .status {
+    font-size: 0.72rem; opacity: 0.8; display: flex; align-items: center; gap: 0.3rem;
+  }
+  .status-dot {
+    width: 6px; height: 6px; background: #6EE7B7; border-radius: 50%;
+  }
+  .chat-close {
+    margin-left: auto; background: none; border: none;
+    color: white; cursor: pointer; font-size: 1.2rem; opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .chat-close:hover { opacity: 1; }
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 1.2rem;
+    display: flex; flex-direction: column; gap: 0.8rem;
+    background: #FDFAF5;
+  }
+  .chat-messages::-webkit-scrollbar { width: 3px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: rgba(212,168,83,0.3); border-radius: 2px; }
+
+  .msg {
+    max-width: 82%; padding: 0.75rem 1rem;
+    border-radius: 2px; font-size: 0.875rem; line-height: 1.65;
+    animation: msgIn 0.25s ease;
+  }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg.bot {
+    background: white; color: var(--dark); align-self: flex-start;
+    border: 1px solid rgba(212,168,83,0.2);
+    border-bottom-left-radius: 0;
+    box-shadow: 0 2px 8px rgba(26,18,8,0.06);
+  }
+  .msg.user {
+    background: var(--rust); color: white;
+    align-self: flex-end; border-bottom-right-radius: 0;
+  }
+  .msg.bot strong { color: var(--rust); }
+
+  .typing-indicator {
+    display: flex; gap: 4px; padding: 0.75rem 1rem;
+    background: white; border: 1px solid rgba(212,168,83,0.2);
+    align-self: flex-start; border-radius: 2px; border-bottom-left-radius: 0;
+    animation: msgIn 0.2s ease;
+  }
+  .typing-indicator span {
+    width: 7px; height: 7px; background: var(--gold);
+    border-radius: 50%; animation: bounce 1.2s infinite;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  .chat-quick-replies {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    padding: 0.6rem 1.2rem;
+    border-top: 1px solid rgba(212,168,83,0.1);
+    background: white;
+  }
+  .quick-reply {
+    padding: 0.35rem 0.8rem; background: var(--bg);
+    border: 1px solid rgba(212,168,83,0.3); border-radius: 1px;
+    font-size: 0.75rem; font-weight: 500; color: var(--mid);
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .quick-reply:hover { background: var(--rust); color: white; border-color: var(--rust); }
+
+  .chat-input-row {
+    display: flex; gap: 0; border-top: 1px solid rgba(212,168,83,0.15);
+    background: white;
+  }
+  #chat-input {
+    flex: 1; padding: 1rem 1.2rem; border: none; outline: none;
+    font-size: 0.875rem; font-family: 'DM Sans', sans-serif;
+    background: transparent; color: var(--dark);
+  }
+  #chat-input::placeholder { color: rgba(92,74,48,0.4); }
+  #chat-send {
+    padding: 0 1.3rem; background: var(--rust); border: none;
+    color: white; cursor: pointer; font-size: 1rem;
+    transition: background 0.2s;
+  }
+  #chat-send:hover { background: var(--charcoal); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-tag { animation: fadeUp 0.6s ease 0.2s both; }
+  .hero-title { animation: fadeUp 0.6s ease 0.35s both; }
+  .hero-desc { animation: fadeUp 0.6s ease 0.5s both; }
+  .hero-ctas { animation: fadeUp 0.6s ease 0.65s both; }
+  .hero-badges { animation: fadeUp 0.6s ease 0.8s both; }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 4rem 2rem; }
+    .about, .info-section { grid-template-columns: 1fr; padding: 4rem 2rem; }
+    .about-visual { display: none; }
+    .menu-section, .reviews-section { padding: 5rem 2rem; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .menu-header { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem; }
+    #chat-window { width: calc(100vw - 2rem); right: 1rem; bottom: 5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Fork <span>&</span> Spoon</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <a href="https://www.zomato.com/kolkata/fork-spoon-new-town/book" target="_blank" class="nav-reserve">Reserve a Table</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-tag">Newtown, Kolkata · Est. 2020</div>
+    <h1 class="hero-title">Where Every<br>Meal Becomes a<br><em>Memory</em></h1>
+    <p class="hero-desc">
+      An all-you-can-eat dining experience where Chinese, Tandoori, and Multicuisine flavours come together — warm, cozy, and always delicious.
+    </p>
+    <div class="hero-ctas">
+      <a href="#menu" class="btn-primary">Explore Menu</a>
+      <a href="#visit" class="btn-ghost">📍 Find Us →</a>
+    </div>
+    <div class="hero-badges">
+      <div class="badge">
+        <div class="badge-num">4.8</div>
+        <div class="badge-label">Google Rating</div>
+      </div>
+      <div class="badge">
+        <div class="badge-num">115+</div>
+        <div class="badge-label">Happy Reviews</div>
+      </div>
+      <div class="badge">
+        <div class="badge-num">₹200</div>
+        <div class="badge-label">Starts At</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-grid">
+      <div class="hero-img-cell">
+        <img class="food-card-img" src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=900&q=80" alt="Momos">
+        <div class="hero-overlay">
+          <div class="hero-overlay-text">Durkha Momos — our signature dish</div>
+        </div>
+      </div>
+      <div class="hero-img-cell">
+        <img class="food-card-img" src="https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?w=400&q=80" alt="Chinese Food">
+      </div>
+      <div class="hero-img-cell">
+        <img class="food-card-img" src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400&q=80" alt="Prawns">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-text">
+    <div class="section-label">Our Story</div>
+    <h2 class="section-title">More Than a<br>Restaurant — <em>A Feeling</em></h2>
+    <p class="about-body">
+      Tucked in Kadampukur Village, Newtown, Fork & Spoon was born from a simple belief: great food shouldn't cost a fortune. We serve unlimited, soulful dishes — from silky Butter Chicken to crispy Fish Fingers — in a beautifully decorated space that feels like home.
+    </p>
+    <p class="about-body" style="margin-top:1rem">
+      Whether you're a student on a budget, a family celebrating, or just craving something special — our kitchen is always ready for you.
+    </p>
+    <div class="about-features">
+      <div class="feature-chip">All You Can Eat</div>
+      <div class="feature-chip">Multicuisine</div>
+      <div class="feature-chip">Student-Friendly</div>
+      <div class="feature-chip">Cozy Interiors</div>
+      <div class="feature-chip">Family Dining</div>
+      <div class="feature-chip">Open Till 11 PM</div>
+    </div>
+  </div>
+  <div class="about-visual">
+    <img class="about-img-main" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80" alt="Restaurant">
+    <img class="about-img-accent" src="https://images.unsplash.com/photo-1548943487-a2e4e43b4853?w=400&q=80" alt="Food">
+    <div class="about-rating-badge">
+      <span class="num">4.8</span>
+      <div class="lbl">⭐ Google</div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="menu-header">
+    <div>
+      <div class="section-label">What We Serve</div>
+      <h2 class="section-title">Our <em>Favourites</em></h2>
+    </div>
+    <div class="menu-tabs">
+      <button class="menu-tab active">Starters</button>
+      <button class="menu-tab">Mains</button>
+      <button class="menu-tab">Soups</button>
+      <button class="menu-tab">Specials</button>
+    </div>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card">
+      <div class="menu-card-num">01</div>
+      <div class="menu-card-tag">Fan Favourite</div>
+      <div class="menu-card-name">Durkha Momo</div>
+      <div class="menu-card-desc">Steamed dumplings with a secret spice blend, served with our house chutney. A Fork & Spoon signature.</div>
+      <div class="menu-card-price">Included in AYCE</div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-card-num">02</div>
+      <div class="menu-card-tag">Crispy</div>
+      <div class="menu-card-name">Thread Fish Finger</div>
+      <div class="menu-card-desc">Golden-fried fish wrapped in fine potato threads — crunchy outside, tender inside.</div>
+      <div class="menu-card-price">Included in AYCE</div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-card-num">03</div>
+      <div class="menu-card-tag">Grilled</div>
+      <div class="menu-card-name">Honey Glazed Chicken</div>
+      <div class="menu-card-desc">Juicy chicken glazed with wild honey and ginger, charred to perfection on the tandoor.</div>
+      <div class="menu-card-price">Included in AYCE</div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-card-num">04</div>
+      <div class="menu-card-tag">Seafood</div>
+      <div class="menu-card-name">Kung Pao Fish</div>
+      <div class="menu-card-desc">Spicy Sichuan-style fish with roasted peanuts and dried chilies — bold and addictive.</div>
+      <div class="menu-card-price">Included in AYCE</div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-card-num">05</div>
+      <div class="menu-card-tag">Comfort</div>
+      <div class="menu-card-name">Creamy Butter Chicken</div>
+      <div class="menu-card-desc">Slow-simmered tomato and cream gravy with tender chicken, best paired with garlic naan.</div>
+      <div class="menu-card-price">Included in AYCE</div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-card-num">06</div>
+      <div class="menu-card-tag">Soup</div>
+      <div class="menu-card-name">Manchow Soup</div>
+      <div class="menu-card-desc">Indo-Chinese street style hot soup topped with crispy fried noodles and fresh vegetables.</div>
+      <div class="menu-card-price">Included in AYCE</div>
+    </div>
+  </div>
+  <div class="menu-ayce-banner">
+    <div>
+      <div class="ayce-text">Always Offers All You Can Eat</div>
+      <div style="font-size:0.8rem;color:rgba(255,255,255,0.7);margin-top:0.3rem;letter-spacing:0.05em">Unlimited rounds · No time limit · Full menu access</div>
+    </div>
+    <div class="ayce-price">from ₹200/person</div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section" id="reviews">
+  <div class="reviews-header">
+    <div class="section-label">Guest Voices</div>
+    <h2 class="section-title">What People Are <em>Saying</em></h2>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">The food is always delicious and the atmosphere is cozy and welcoming. Whether I'm studying or just need a break, Fork & Spoon is my go-to spot.</div>
+      <div class="review-author">— A Regular Guest</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Quality of food is very good and the behaviour of the owner and staff are very good. Felt genuinely cared for throughout the meal.</div>
+      <div class="review-author">— Google Review</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">A good place to hang out with your family! The all-you-can-eat deal is incredible value. The momos are absolutely unmissable.</div>
+      <div class="review-author">— Verified Diner</div>
+    </div>
+  </div>
+</section>
+
+<!-- INFO -->
+<section class="info-section" id="visit">
+  <div class="info-block">
+    <div class="info-icon">📍</div>
+    <h3>Location</h3>
+    <p>Kadampukur Village, Newtown<br>Kadampukur, Kolkata<br>West Bengal 700135</p>
+  </div>
+  <div class="info-block">
+    <div class="info-icon">🕐</div>
+    <h3>Hours</h3>
+    <p>Open Daily<br>Until 11:00 PM<br><br>Walk-ins welcome · Reservations preferred</p>
+  </div>
+  <div class="info-block">
+    <div class="info-icon">📞</div>
+    <h3>Contact</h3>
+    <p>
+      <a href="tel:08420764649">084207 64649</a><br><br>
+      <a href="https://www.instagram.com/yoursforkandspoon" target="_blank">@yoursforkandspoon</a><br><br>
+      <a href="https://www.zomato.com/kolkata/fork-spoon-new-town/book" target="_blank">Book on Zomato →</a>
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Fork & Spoon</div>
+  <div class="footer-copy">© 2025 Fork & Spoon · Newtown, Kolkata · Made with ♥</div>
+</footer>
+
+<!-- CHATBOT -->
+<button id="chat-btn" title="Chat with us">🍽️</button>
+
+<div id="chat-window">
+  <div class="chat-header">
+    <div class="chat-header-avatar">🍽️</div>
+    <div class="chat-header-info">
+      <div class="name">Fork & Spoon Assistant</div>
+      <div class="status"><span class="status-dot"></span> Online now</div>
+    </div>
+    <button class="chat-close" id="chat-close-btn">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-quick-replies" id="quick-replies">
+    <button class="quick-reply" onclick="sendQuick('What\'s on the menu?')">🍜 Menu</button>
+    <button class="quick-reply" onclick="sendQuick('What are your timings?')">🕐 Timings</button>
+    <button class="quick-reply" onclick="sendQuick('How much does it cost?')">💰 Pricing</button>
+    <button class="quick-reply" onclick="sendQuick('How do I reserve a table?')">🪑 Reserve</button>
+    <button class="quick-reply" onclick="sendQuick('Where are you located?')">📍 Location</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chat-input" placeholder="Ask us anything…" autocomplete="off">
+    <button id="chat-send">➤</button>
+  </div>
+</div>
+
+<script>
+// ── Menu tabs ──
+document.querySelectorAll('.menu-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+
+// ── Chatbot ──
+const chatBtn = document.getElementById('chat-btn');
+const chatWindow = document.getElementById('chat-window');
+const chatClose = document.getElementById('chat-close-btn');
+const chatMessages = document.getElementById('chat-messages');
+const chatInput = document.getElementById('chat-input');
+const chatSend = document.getElementById('chat-send');
+
+let conversationHistory = [];
+
+chatBtn.addEventListener('click', () => {
+  chatWindow.classList.toggle('open');
+  if (chatWindow.classList.contains('open') && chatMessages.children.length === 0) {
+    addMessage('bot', 'Hello! Welcome to <strong>Fork & Spoon</strong> 🍽️\n\nI\'m here to help you with our menu, timings, reservations, and anything else. What can I do for you?');
+  }
+});
+chatClose.addEventListener('click', () => chatWindow.classList.remove('open'));
+
+function addMessage(role, text) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = text.replace(/\n/g, '<br>');
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function addTyping() {
+  const div = document.createElement('div');
+  div.className = 'typing-indicator';
+  div.id = 'typing';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return div;
+}
+
+async function sendMessage(text) {
+  if (!text.trim()) return;
+  addMessage('user', text);
+  chatInput.value = '';
+  document.getElementById('quick-replies').style.display = 'none';
+
+  const typing = addTyping();
+
+  conversationHistory.push({ role: 'user', content: text });
+
+  const systemPrompt = `You are a friendly, warm chatbot assistant for Fork & Spoon, a popular all-you-can-eat restaurant in Newtown, Kolkata. 
+
+Restaurant Info:
+- Name: Fork & Spoon
+- Rating: 4.8/5 (115 reviews)
+- Price: ₹200–₹400 per person (all you can eat)
+- Address: Kadampukur Village, Newtown, Kadampukur, Kolkata, West Bengal 700135
+- Phone: 084207 64649
+- Hours: Open daily, closes at 11 PM
+- Instagram: @yoursforkandspoon
+- Reservations: Available via Zomato
+
+Menu Highlights (all included in AYCE): Durkha Momo, Honey Glazed Chicken, Thread Fish Finger, Prawn Fry, Kung Pao Fish, Manchow Soup, Shanghai Chicken, Lung Fung Soup, Schezwan Fish, Fish Chop, Creamy Butter Chicken, Tandoori Kebabs
+
+Specialties: Chinese food, Momos, Tandoori items, Multicuisine
+Vibe: Cozy, beautiful interior decoration, polite staff, great for students, families, and foodies
+Unique feature: Always offers all-you-can-eat
+
+Keep responses friendly, concise (2-4 sentences), helpful, and on-brand. Use an occasional emoji. If asked about reservations, direct them to Zomato or suggest calling 084207 64649. Don't make up info not provided above.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await res.json();
+    typing.remove();
+
+    const reply = data.content?.[0]?.text || "Sorry, I couldn't get a response right now. Please call us at 084207 64649!";
+    conversationHistory.push({ role: 'assistant', content: reply });
+    addMessage('bot', reply);
+  } catch (e) {
+    typing.remove();
+    addMessage('bot', 'Oops, something went wrong 😅 Please call us at <strong>084207 64649</strong> and we\'ll be happy to help!');
+  }
+}
+
+function sendQuick(text) {
+  chatInput.value = '';
+  sendMessage(text);
+}
+
+chatSend.addEventListener('click', () => sendMessage(chatInput.value));
+chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(chatInput.value); });
+</script>
+</body>
+</html>
